@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+{% block title %}Admin Login — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="card" style="max-width:440px;margin:2.5rem auto;">
+  <div class="card-header" style="justify-content:center;flex-direction:column;text-align:center;gap:0.35rem;padding:1.4rem 1.25rem 1.1rem;">
+    <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="BloodBridge" style="width:44px;height:44px;border-radius:11px;" />
+    <h1 style="margin:0.2rem 0 0;font-size:1.35rem;font-weight:800;">Admin Sign In</h1>
+    <p style="margin:0;color:var(--bb-muted);font-size:0.84rem;">Manage donors, blood bank stock, request approvals &amp; SNS alerts.</p>
+  </div>
+  <div class="card-body">
+    {% if error %}
+    <div style="background:#fef2f2;border:1px solid #fecaca;color:#b91c1c;padding:0.7rem 0.85rem;border-radius:10px;font-size:0.84rem;font-weight:600;margin-bottom:1rem;">
+      {{ error }}
+    </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('login_page') }}" style="display:flex;flex-direction:column;gap:0.85rem;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <input type="hidden" name="next" value="{{ next_url }}" />
+
+      <div class="form-group">
+        <label for="loginUsername">Admin Username</label>
+        <input id="loginUsername" name="username" class="form-control" type="text" required autocomplete="username" autofocus />
+      </div>
+
+      <div class="form-group">
+        <label for="loginPassword">Password</label>
+        <input id="loginPassword" name="password" class="form-control" type="password" required autocomplete="current-password" />
+      </div>
+
+      <button type="submit" class="btn btn-primary" style="width:100%;padding:0.68rem;" {% if not auth_configured %}disabled{% endif %}>
+        Sign In to Admin Panel
+      </button>
+    </form>
+
+    <div style="text-align:center;margin-top:1.1rem;font-size:0.82rem;color:var(--bb-muted);">
+      <a href="{{ url_for('index_page') }}" style="color:var(--bb-primary);font-weight:600;">← Back to Public Dashboard</a>
+      <div style="margin-top:0.45rem;">Public visitors can still register as donors or submit emergency blood requests without signing in.</div>
+    </div>
+  </div>
+</div>
+{% endblock %}

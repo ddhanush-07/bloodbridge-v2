@@ -1,0 +1,82 @@
+{% extends "base.html" %}
+{% block title %}Track Request {{ request_id }} — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <div style="margin-bottom:0.35rem;">
+      <a href="{{ url_for('requests_page') }}" style="font-size:0.84rem;color:var(--bb-primary);font-weight:600;">← Back to Blood Requests</a>
+    </div>
+    <h1 id="detailTitle">Blood Request {{ request_id }}</h1>
+    <p id="detailSubtitle">Loading tracking details, compatible donors, and SNS history...</p>
+  </div>
+  <div class="page-header-actions" id="detailActions"></div>
+</div>
+
+<div class="card" style="margin-bottom:1.25rem;">
+  <div class="card-body">
+    <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:0.75rem;">
+      <div style="display:flex;align-items:center;gap:0.65rem;" id="detailBadges"></div>
+      <span style="font-size:0.82rem;color:var(--bb-muted);" id="detailUpdated"></span>
+    </div>
+    <div class="stepper" id="statusStepper">
+      <div class="step-item" data-step="Open"><span class="step-num">1</span><span class="label">Open</span></div>
+      <div class="step-item" data-step="Matched"><span class="step-num">2</span><span class="label">Matched</span></div>
+      <div class="step-item" data-step="Accepted"><span class="step-num">3</span><span class="label">Accepted</span></div>
+      <div class="step-item" data-step="Fulfilled"><span class="step-num">4</span><span class="label">Fulfilled</span></div>
+    </div>
+    <div class="form-grid" id="detailInfoGrid" style="margin-top:0.75rem;"></div>
+  </div>
+</div>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2>Compatible Donors (<span id="compatGroupsText">—</span>)</h2>
+      {% if is_admin %}
+      <button class="btn btn-primary btn-sm" id="alertAllDonorsBtn" type="button">🔔 Broadcast SNS Alert</button>
+      {% else %}
+      <a class="btn btn-outline btn-sm" href="{{ url_for('login_page', next='/requests/' + request_id) }}">Admin Login to Dispatch</a>
+      {% endif %}
+    </div>
+    <div class="card-body" id="detailDonorsList">
+      <div class="empty-state">Finding compatible donors...</div>
+    </div>
+  </section>
+
+  <div>
+    <section class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header">
+        <h3>Matching Blood Banks (Same City First)</h3>
+      </div>
+      <div class="card-body" id="detailBanksList">
+        <div class="empty-state">Checking partner hospital blood stock...</div>
+      </div>
+    </section>
+
+    <section class="card" style="margin-bottom:1.25rem;">
+      <div class="card-header"><h3>Lifecycle Status Timeline</h3></div>
+      <div class="card-body">
+        <ul class="timeline" id="detailTimeline">
+          <li class="empty-state">Loading timeline...</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-header"><h3>SNS Notifications for Request</h3></div>
+      <div class="card-body" id="detailNotifsList">
+        <div class="empty-state">Loading notifications...</div>
+      </div>
+    </section>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initRequestDetailPage({{ request_id | tojson }});
+  });
+</script>
+{% endblock %}

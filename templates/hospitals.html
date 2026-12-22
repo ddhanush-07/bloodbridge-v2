@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+{% block title %}Hospitals &amp; Blood Bank Stock — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Partner Hospitals &amp; Blood Bank Stock</h1>
+    <p>Monitor live blood unit inventory across hospitals, adjust stock counts, and raise pre-filled emergency requests.</p>
+  </div>
+  <div class="page-header-actions">
+    {% if is_admin %}
+    <button class="btn btn-primary" type="button" id="openHospitalModalBtn">+ Add Hospital</button>
+    {% else %}
+    <a class="btn btn-outline btn-sm" href="{{ url_for('login_page', next='/hospitals') }}">Admin Login to Manage Stock</a>
+    {% endif %}
+  </div>
+</div>
+
+<form class="filter-bar" id="hospitalFilterForm">
+  <input id="hospFilterCity" class="form-control" type="text" placeholder="Filter by city..." style="width:190px;" />
+  <input id="hospFilterSearch" class="form-control" type="text" placeholder="Search hospital name or license..." style="flex:1;min-width:220px;" />
+  <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+  <button type="button" class="btn btn-outline btn-sm" id="hospResetBtn">Reset</button>
+</form>
+
+<div class="grid-cards" id="hospitalsGrid" style="grid-template-columns:repeat(auto-fill,minmax(360px,1fr));">
+  <div class="empty-state" style="grid-column:1/-1;">Loading hospital blood banks...</div>
+</div>
+
+<!-- Add / Edit Hospital Modal -->
+<div class="modal-backdrop" id="hospitalModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-labelledby="hospitalModalTitle">
+    <div class="modal-header">
+      <h3 id="hospitalModalTitle">Add Partner Hospital</h3>
+      <button type="button" class="modal-close" data-close-modal="hospitalModal">×</button>
+    </div>
+    <form id="hospitalForm">
+      <div class="modal-body">
+        <input type="hidden" id="hospIdField" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="hospName">Hospital Name *</label>
+            <input id="hospName" class="form-control" type="text" required placeholder="Sunrise Trauma Center" />
+          </div>
+          <div class="form-group">
+            <label for="hospCity">City *</label>
+            <input id="hospCity" class="form-control" type="text" required placeholder="Pune" />
+          </div>
+          <div class="form-group">
+            <label for="hospState">State</label>
+            <input id="hospState" class="form-control" type="text" placeholder="Maharashtra" />
+          </div>
+          <div class="form-group full">
+            <label for="hospAddress">Address</label>
+            <input id="hospAddress" class="form-control" type="text" placeholder="123 MG Road, Pune" />
+          </div>
+          <div class="form-group">
+            <label for="hospPhone">Phone *</label>
+            <input id="hospPhone" class="form-control" type="tel" required placeholder="+91-20-2555-0100" />
+          </div>
+          <div class="form-group">
+            <label for="hospEmail">Blood Bank Email</label>
+            <input id="hospEmail" class="form-control" type="email" placeholder="bloodbank@hospital.org" />
+          </div>
+          <div class="form-group">
+            <label for="hospLicense">License Number</label>
+            <input id="hospLicense" class="form-control" type="text" placeholder="MH-BB-2026-0912" />
+          </div>
+          <div class="form-group" style="justify-content:center;">
+            <label class="checkbox-inline" style="margin-top:1.1rem;">
+              <input id="hosp24x7" type="checkbox" checked /> 24×7 Emergency Blood Bank
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="hospitalModal">Cancel</button>
+        <button type="submit" class="btn btn-primary">Save Hospital</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initHospitalsPage();
+  });
+</script>
+{% endblock %}

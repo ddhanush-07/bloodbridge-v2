@@ -1,0 +1,32 @@
+{
+  "Version": "2012-10-17",
+  "Statement": [
+    {
+      "Sid": "BloodBridgeDynamoDBLeastPrivilege",
+      "Effect": "Allow",
+      "Action": [
+        "dynamodb:DescribeTable",
+        "dynamodb:GetItem",
+        "dynamodb:PutItem",
+        "dynamodb:UpdateItem",
+        "dynamodb:DeleteItem",
+        "dynamodb:Query",
+        "dynamodb:Scan"
+      ],
+      "Resource": [
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/BloodBridge_Donors",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/BloodBridge_Requests",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/BloodBridge_Hospitals",
+        "arn:aws:dynamodb:ap-south-1:ACCOUNT_ID:table/BloodBridge_Notifications"
+      ]
+    },
+    {
+      "Sid": "BloodBridgeSNSPublishOnly",
+      "Effect": "Allow",
+      "Action": [
+        "sns:Publish"
+      ],
+      "Resource": "arn:aws:sns:ap-south-1:ACCOUNT_ID:bloodbridge-emergency-alerts"
+    }
+  ]
+}

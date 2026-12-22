@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{% block title %}BloodBridge — Emergency Blood Donation Platform{% endblock %}</title>
+  <link rel="icon" type="image/svg+xml" href="{{ url_for('static', filename='images/logo.svg') }}" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}" />
+</head>
+<body>
+  <header class="navbar">
+    <div class="navbar-inner">
+      <a href="{{ url_for('index_page') }}" class="brand">
+        <img src="{{ url_for('static', filename='images/logo.svg') }}" alt="BloodBridge" />
+        <span>BloodBridge<small>Emergency Donor Network</small></span>
+      </a>
+
+      <ul class="nav-links" id="navLinks">
+        <li><a href="{{ url_for('index_page') }}" class="{% if active_page == 'dashboard' %}active{% endif %}">Dashboard</a></li>
+        <li><a href="{{ url_for('donors_page') }}" class="{% if active_page == 'donors' %}active{% endif %}">Donors</a></li>
+        <li><a href="{{ url_for('requests_page') }}" class="{% if active_page == 'requests' %}active{% endif %}">Blood Requests</a></li>
+        <li><a href="{{ url_for('hospitals_page') }}" class="{% if active_page == 'hospitals' %}active{% endif %}">Hospitals</a></li>
+        <li><a href="{{ url_for('notifications_page') }}" class="{% if active_page == 'notifications' %}active{% endif %}">SNS Alerts</a></li>
+        <li class="mobile-only-nav"><a href="{{ url_for('requests_page') }}?new=1">+ Request Blood</a></li>
+        {% if is_admin %}
+        <li class="mobile-only-nav"><a href="{{ url_for('admin_page') }}">Admin Console</a></li>
+        <li class="mobile-only-nav">
+          <form method="POST" action="{{ url_for('logout_action') }}" style="margin:0;">
+            <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+            <button type="submit" class="nav-logout-mobile">Logout</button>
+          </form>
+        </li>
+        {% else %}
+        <li class="mobile-only-nav"><a href="{{ url_for('login_page') }}">Admin Login</a></li>
+        {% endif %}
+      </ul>
+
+      <div class="nav-actions">
+        <span class="mode-pill {% if active_mode == 'aws' %}aws{% endif %}" title="Active backend mode ({{ aws_region }})">
+          <span class="dot"></span>
+          {{ mode_label }}
+        </span>
+        {% if is_admin %}
+        <a href="{{ url_for('admin_page') }}" class="btn btn-ghost-light btn-sm">Admin</a>
+        <form method="POST" action="{{ url_for('logout_action') }}" style="display:inline;margin:0;">
+          <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+          <button type="submit" class="btn btn-outline btn-sm" style="background:transparent;color:#e2e8f0;border-color:rgba(255,255,255,0.28);">Logout</button>
+        </form>
+        {% else %}
+        <a href="{{ url_for('login_page') }}" class="btn btn-ghost-light btn-sm">Admin Login</a>
+        {% endif %}
+        <a href="{{ url_for('requests_page') }}?new=1" class="btn btn-primary btn-sm">+ Request Blood</a>
+        <button class="nav-toggle" id="navToggle" type="button" aria-label="Toggle Menu">☰</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="footer">
+    <div class="footer-inner">
+      <div>
+        <strong>BloodBridge</strong> © {{ current_year }} — Connecting donors, recipients &amp; hospitals when every minute counts.
+      </div>
+      <div class="aws-tags">
+        <span class="aws-tag">Flask + Boto3</span>
+        <span class="aws-tag">Amazon DynamoDB</span>
+        <span class="aws-tag">Amazon SNS</span>
+        <span class="aws-tag">AWS IAM Role</span>
+        <span class="aws-tag">Amazon EC2</span>
+      </div>
+    </div>
+  </footer>
+
+  <div id="toast-container" aria-live="polite"></div>
+
+  <script>
+    window.BLOODBRIDGE_CONFIG = {
+      mode: {{ active_mode | tojson }},
+      modeLabel: {{ mode_label | tojson }},
+      awsRegion: {{ aws_region | tojson }},
+      bloodGroups: {{ blood_groups | tojson }},
+      isAdmin: {{ is_admin | tojson }},
+      csrfToken: {{ csrf_token | tojson }}
+    };
+  </script>
+  <script src="{{ url_for('static', filename='js/script.js') }}"></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

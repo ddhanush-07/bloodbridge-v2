@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="48" height="48" role="img" aria-label="BloodBridge Logo">
+  <defs>
+    <linearGradient id="bbGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#EF4444"/>
+      <stop offset="100%" stop-color="#B91C1C"/>
+    </linearGradient>
+  </defs>
+  <rect x="2" y="2" width="44" height="44" rx="12" fill="url(#bbGrad)"/>
+  <path d="M24 10C24 10 14 21.2 14 28.2C14 33.6 18.5 38 24 38C29.5 38 34 33.6 34 28.2C34 21.2 24 10 24 10Z" fill="#FFFFFF" fill-opacity="0.96"/>
+  <path d="M19.5 28.2H22.2V25.5H25.8V28.2H28.5V31.8H25.8V34.5H22.2V31.8H19.5V28.2Z" fill="#DC2626"/>
+</svg>

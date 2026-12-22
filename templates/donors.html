@@ -1,0 +1,127 @@
+{% extends "base.html" %}
+{% block title %}Donor Directory &amp; Emergency Search — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Donor Directory &amp; Emergency Search</h1>
+    <p>Search verified donors by blood group, compatibility, city, and availability. Toggle readiness or send direct SNS alerts.</p>
+  </div>
+  <div class="page-header-actions">
+    <button class="btn btn-primary" type="button" id="openDonorModalBtn">+ Register Donor</button>
+  </div>
+</div>
+
+<form class="filter-bar" id="donorFilterForm">
+  <select id="donorFilterGroup" class="form-control" aria-label="Filter by blood group">
+    <option value="">All Blood Groups</option>
+    {% for bg in blood_groups %}
+    <option value="{{ bg }}">{{ bg }}</option>
+    {% endfor %}
+  </select>
+  <input id="donorFilterCity" class="form-control" type="text" placeholder="City (e.g., Mumbai)" style="width:170px;" />
+  <select id="donorFilterAvail" class="form-control" aria-label="Filter by availability">
+    <option value="">Any Availability</option>
+    <option value="Available">Available Only</option>
+    <option value="Cooldown">On Cooldown</option>
+    <option value="Unavailable">Unavailable</option>
+  </select>
+  <input id="donorFilterSearch" class="form-control" type="text" placeholder="Search name, ID, phone..." style="flex:1;min-width:180px;" />
+  <label class="checkbox-inline">
+    <input type="checkbox" id="donorIncludeCompat" checked />
+    Include compatible donors
+  </label>
+  <button type="submit" class="btn btn-dark btn-sm">Search</button>
+  <button type="button" class="btn btn-outline btn-sm" id="donorResetBtn">Reset</button>
+</form>
+
+<div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:0.85rem;">
+  <span id="donorResultCount" style="font-size:0.85rem;color:var(--bb-muted);font-weight:600;">Loading donors...</span>
+  <span id="donorCompatNote" style="font-size:0.78rem;color:var(--bb-purple);font-weight:600;"></span>
+</div>
+
+<div class="grid-cards" id="donorsGrid">
+  <div class="empty-state" style="grid-column:1/-1;">Loading donor registry...</div>
+</div>
+
+<!-- Donor Register / Edit Modal -->
+<div class="modal-backdrop" id="donorModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-labelledby="donorModalTitle">
+    <div class="modal-header">
+      <h3 id="donorModalTitle">Register Blood Donor</h3>
+      <button type="button" class="modal-close" data-close-modal="donorModal">×</button>
+    </div>
+    <form id="donorForm">
+      <div class="modal-body">
+        <input type="hidden" id="donorIdField" />
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="donorName">Full Name *</label>
+            <input id="donorName" class="form-control" type="text" required placeholder="e.g., Aarav Sharma" />
+          </div>
+          <div class="form-group">
+            <label for="donorBloodGroup">Blood Group *</label>
+            <select id="donorBloodGroup" class="form-control" required>
+              {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="donorCity">City *</label>
+            <input id="donorCity" class="form-control" type="text" required placeholder="Mumbai" />
+          </div>
+          <div class="form-group">
+            <label for="donorState">State</label>
+            <input id="donorState" class="form-control" type="text" placeholder="Maharashtra" />
+          </div>
+          <div class="form-group">
+            <label for="donorPhone">Phone Number *</label>
+            <input id="donorPhone" class="form-control" type="tel" required placeholder="+91-98200-12345" />
+          </div>
+          <div class="form-group">
+            <label for="donorEmail">Email Address</label>
+            <input id="donorEmail" class="form-control" type="email" placeholder="donor@example.org" />
+          </div>
+          <div class="form-group">
+            <label for="donorAge">Age (18–65) *</label>
+            <input id="donorAge" class="form-control" type="number" min="18" max="65" value="28" required />
+          </div>
+          <div class="form-group">
+            <label for="donorWeight">Weight (kg, ≥45) *</label>
+            <input id="donorWeight" class="form-control" type="number" min="45" max="200" value="65" required />
+          </div>
+          <div class="form-group">
+            <label for="donorAvailability">Availability Status *</label>
+            <select id="donorAvailability" class="form-control">
+              <option value="Available">Available</option>
+              <option value="Cooldown">Cooldown</option>
+              <option value="Unavailable">Unavailable</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="donorLastDate">Last Donation Date</label>
+            <input id="donorLastDate" class="form-control" type="date" />
+          </div>
+          <div class="form-group full">
+            <label class="checkbox-inline">
+              <input id="donorSnsSub" type="checkbox" checked />
+              Subscribe to Amazon SNS emergency alerts for compatible blood requests
+            </label>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="donorModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="donorSubmitBtn">Save Donor</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initDonorsPage();
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,83 @@
+{% extends "base.html" %}
+{% block title %}Admin Console — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Admin Management Console</h1>
+    <p>Signed in as <strong>{{ admin_user }}</strong> · Full control over donors, requests, hospital stock, and SNS alerts.</p>
+  </div>
+  <div class="page-header-actions">
+    <form method="POST" action="{{ url_for('logout_action') }}" style="display:inline;">
+      <input type="hidden" name="csrf_token" value="{{ csrf_token }}" />
+      <button type="submit" class="btn btn-outline btn-sm">Sign Out</button>
+    </form>
+  </div>
+</div>
+
+<section class="kpi-grid">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Registered Donors</div>
+      <div class="kpi-value">{{ summary.total_donors }}</div>
+      <div class="kpi-sub">{{ summary.available_donors }} available now</div>
+    </div>
+    <div class="kpi-icon green">❤</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Open Requests</div>
+      <div class="kpi-value">{{ summary.open_requests }}</div>
+      <div class="kpi-sub">{{ summary.critical_requests }} critical</div>
+    </div>
+    <div class="kpi-icon red">🚨</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Partner Hospitals</div>
+      <div class="kpi-value">{{ summary.hospitals }}</div>
+      <div class="kpi-sub">Blood banks monitored</div>
+    </div>
+    <div class="kpi-icon blue">🏥</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">SNS Notifications</div>
+      <div class="kpi-value">{{ summary.notifications }}</div>
+      <div class="kpi-sub">{{ mode_label }}</div>
+    </div>
+    <div class="kpi-icon amber">🔔</div>
+  </div>
+</section>
+
+<div class="grid-cards">
+  <article class="entity-card">
+    <h3 class="entity-title">Manage Donors</h3>
+    <p class="entity-sub">Edit profiles, toggle availability/cooldown, or remove donors from DynamoDB.</p>
+    <div class="entity-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('donors_page') }}">Open Donors →</a>
+    </div>
+  </article>
+  <article class="entity-card">
+    <h3 class="entity-title">Approve &amp; Track Requests</h3>
+    <p class="entity-sub">Match compatible donors, accept/fulfill/cancel requests, and send targeted SNS alerts.</p>
+    <div class="entity-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('requests_page') }}">Open Requests →</a>
+    </div>
+  </article>
+  <article class="entity-card">
+    <h3 class="entity-title">Hospitals &amp; Blood Stock</h3>
+    <p class="entity-sub">Add partner hospitals, edit contact details, and adjust live unit stock counts.</p>
+    <div class="entity-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('hospitals_page') }}">Open Hospitals →</a>
+    </div>
+  </article>
+  <article class="entity-card">
+    <h3 class="entity-title">SNS Emergency Broadcast</h3>
+    <p class="entity-sub">Send manual emergency alerts to subscribers via Amazon SNS and audit all events.</p>
+    <div class="entity-actions">
+      <a class="btn btn-primary btn-sm" href="{{ url_for('notifications_page') }}">Open SNS Center →</a>
+    </div>
+  </article>
+</div>
+{% endblock %}

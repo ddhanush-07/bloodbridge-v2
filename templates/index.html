@@ -1,0 +1,148 @@
+{% extends "base.html" %}
+{% block title %}BloodBridge — Emergency Blood Donation Command Center{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div>
+    <span class="hero-eyebrow">🚨 24×7 Emergency Donor Matching Network</span>
+    <h1>Bridge the Gap.<br/>Save Lives Faster.</h1>
+    <p>
+      Search verified compatible blood donors in seconds, raise urgent hospital blood requests,
+      track fulfillment status live, and trigger instant alerts powered by Amazon SNS &amp; DynamoDB.
+    </p>
+
+    <form class="hero-search" id="heroSearchForm">
+      <select id="heroBloodGroup" aria-label="Blood Group">
+        {% for bg in blood_groups %}
+        <option value="{{ bg }}" {% if bg == 'O-' %}selected{% endif %}>{{ bg }}</option>
+        {% endfor %}
+      </select>
+      <input type="text" id="heroCity" placeholder="Enter city (e.g., Tirupati, Renigunta, Chandragiri)" />
+      <button type="submit" class="btn btn-primary">Find Donors</button>
+    </form>
+
+    <div class="hero-cta-row">
+      <a href="{{ url_for('requests_page') }}?new=1" class="btn btn-primary">Raise Emergency Request</a>
+      <a href="{{ url_for('donors_page') }}?register=1" class="btn btn-ghost-light">Register as Donor</a>
+      <a href="{{ url_for('hospitals_page') }}" class="btn btn-ghost-light">View Hospital Stock</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    <img src="{{ url_for('static', filename='images/hero-network.svg') }}" alt="BloodBridge emergency donor matching network diagram" />
+  </div>
+</section>
+
+<section class="kpi-grid" id="dashboardKpis">
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Available Donors</div>
+      <div class="kpi-value" id="kpiAvailableDonors">—</div>
+      <div class="kpi-sub" id="kpiTotalDonorsSub">Loading registry...</div>
+    </div>
+    <div class="kpi-icon green">❤</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Active Requests</div>
+      <div class="kpi-value" id="kpiActiveRequests">—</div>
+      <div class="kpi-sub" id="kpiCriticalSub">Loading alerts...</div>
+    </div>
+    <div class="kpi-icon red">🚨</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">Units Fulfilled</div>
+      <div class="kpi-value" id="kpiUnitsSaved">—</div>
+      <div class="kpi-sub" id="kpiFulfilledSub">Completed transfusions</div>
+    </div>
+    <div class="kpi-icon blue">✚</div>
+  </div>
+  <div class="kpi-card">
+    <div>
+      <div class="kpi-label">SNS Alerts Sent</div>
+      <div class="kpi-value" id="kpiNotifsSent">—</div>
+      <div class="kpi-sub" id="kpiHospitalsSub">Partner hospitals connected</div>
+    </div>
+    <div class="kpi-icon amber">🔔</div>
+  </div>
+</section>
+
+<section>
+  <div class="page-header" style="margin-bottom:0.75rem;">
+    <div>
+      <h2 style="margin:0;font-size:1.12rem;font-weight:800;">Blood Group Availability &amp; Bank Stock</h2>
+      <p style="font-size:0.83rem;">Click any blood group to find compatible available donors immediately.</p>
+    </div>
+    <div style="display:flex;align-items:center;gap:0.55rem;flex-wrap:wrap;">
+      <span class="badge badge-fulfilled" id="liveRefreshBadge" title="Updates silently via API without reloading the page">● Live Sync: 30s</span>
+      <button type="button" class="btn btn-outline btn-sm" id="manualRefreshBtn">↻ Refresh Now</button>
+      <a href="{{ url_for('donors_page') }}" class="btn btn-outline btn-sm">Open Donor Directory →</a>
+    </div>
+  </div>
+  <div class="blood-grid" id="bloodMatrix">
+    <div class="empty-state" style="grid-column:1/-1;">Loading blood availability matrix...</div>
+  </div>
+</section>
+
+<div class="grid-2">
+  <section class="card">
+    <div class="card-header">
+      <h2>Active &amp; Recent Blood Requests</h2>
+      <a href="{{ url_for('requests_page') }}" class="btn btn-outline btn-sm">Manage All</a>
+    </div>
+    <div class="table-wrap">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Group</th>
+            <th>Hospital &amp; City</th>
+            <th>Urgency</th>
+            <th>Status</th>
+            <th>Action</th>
+          </tr>
+        </thead>
+        <tbody id="recentRequestsBody">
+          <tr><td colspan="6" class="empty-state">Loading blood requests...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Recent SNS Notification Log</h2>
+      <a href="{{ url_for('notifications_page') }}" class="btn btn-outline btn-sm">Open Alert Center</a>
+    </div>
+    <div class="card-body" id="recentNotificationsBody">
+      <div class="empty-state">Loading notifications...</div>
+    </div>
+  </section>
+</div>
+
+<section class="card">
+  <div class="card-header">
+    <h2>RBC Blood Group Compatibility Quick Reference</h2>
+    <span class="badge badge-info-soft" style="background:#eff6ff;color:#1d4ed8;">O− Universal Donor · AB+ Universal Recipient</span>
+  </div>
+  <div class="table-wrap">
+    <table class="data-table compat-table" id="compatibilityTable">
+      <thead>
+        <tr>
+          <th style="text-align:left;">Recipient \ Donor</th>
+          {% for bg in blood_groups %}<th>{{ bg }}</th>{% endfor %}
+        </tr>
+      </thead>
+      <tbody></tbody>
+    </table>
+  </div>
+</section>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initDashboard();
+  });
+</script>
+{% endblock %}

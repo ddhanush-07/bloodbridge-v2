@@ -1,0 +1,89 @@
+{% extends "base.html" %}
+{% block title %}SNS Notification Center — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Amazon SNS Notification Center</h1>
+    <p>Audit every emergency blood alert, donor match, and acceptance event. In Local Demo Mode, alerts are simulated and persisted locally.</p>
+  </div>
+  <div class="page-header-actions">
+    <span class="badge {% if active_mode == 'aws' %}badge-aws{% else %}badge-sim{% endif %}" style="font-size:0.8rem;padding:0.45rem 0.8rem;">
+      {% if active_mode == 'aws' %}● Live Amazon SNS Dispatch{% else %}● Local SNS Simulation Active{% endif %}
+    </span>
+  </div>
+</div>
+
+<div class="grid-2" style="grid-template-columns:1fr 1.65fr;">
+  <section class="card" style="height:fit-content;">
+    <div class="card-header"><h2>Send Emergency Broadcast</h2></div>
+    <div class="card-body">
+      <div style="margin-bottom:0.9rem;font-size:0.8rem;color:var(--bb-muted);">
+        <div style="font-weight:600;margin-bottom:0.25rem;">Topic ARN:</div>
+        <code class="mono" id="snsTopicArn" style="display:block;overflow-wrap:anywhere;word-break:normal;padding:0.4rem 0.55rem;line-height:1.4;">Loading...</code>
+      </div>
+      {% if is_admin %}
+      <form id="testNotifForm" style="display:flex;flex-direction:column;gap:0.75rem;">
+        <div class="form-grid">
+          <div class="form-group">
+            <label for="notifBloodGroup">Target Blood Group</label>
+            <select id="notifBloodGroup" class="form-control">
+              {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="notifCity">Target City</label>
+            <input id="notifCity" class="form-control" type="text" value="Tirupati" placeholder="Tirupati" />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="notifSubject">Alert Subject</label>
+          <input id="notifSubject" class="form-control" type="text" value="[BloodBridge ALERT] Urgent O- Donor Needed in Tirupati" required />
+        </div>
+        <div class="form-group">
+          <label for="notifMessage">Broadcast Message</label>
+          <textarea id="notifMessage" class="form-control" required>Emergency surgery standby requires compatible donors to report immediately via BloodBridge.</textarea>
+        </div>
+        <button type="submit" class="btn btn-primary">🔔 Publish SNS Alert</button>
+      </form>
+      {% else %}
+      <div style="text-align:center;padding:1.25rem 0.5rem;color:var(--bb-muted);font-size:0.86rem;">
+        <p style="margin:0 0 0.9rem;">Only signed-in admins can publish manual emergency broadcasts via Amazon SNS.</p>
+        <a href="{{ url_for('login_page', next='/notifications') }}" class="btn btn-primary btn-sm">Admin Login</a>
+      </div>
+      {% endif %}
+    </div>
+  </section>
+
+  <section class="card">
+    <div class="card-header">
+      <h2>Notification History (<span id="notifCount">0</span>)</h2>
+      <div style="display:flex;gap:0.5rem;align-items:center;">
+        <select id="notifFilterType" class="form-control" style="padding:0.35rem 0.6rem;font-size:0.8rem;">
+          <option value="">All Events</option>
+          <option value="REQUEST_CREATED">REQUEST_CREATED</option>
+          <option value="DONOR_MATCHED">DONOR_MATCHED</option>
+          <option value="DONOR_ALERT">DONOR_ALERT</option>
+          <option value="REQUEST_ACCEPTED">REQUEST_ACCEPTED</option>
+          <option value="REQUEST_FULFILLED">REQUEST_FULFILLED</option>
+          <option value="REQUEST_CANCELLED">REQUEST_CANCELLED</option>
+          <option value="DONOR_REGISTERED">DONOR_REGISTERED</option>
+          <option value="EMERGENCY_BROADCAST">EMERGENCY_BROADCAST</option>
+        </select>
+        <button type="button" class="btn btn-outline btn-sm" id="refreshNotifsBtn">Refresh</button>
+      </div>
+    </div>
+    <div class="card-body" id="notificationsFeed">
+      <div class="empty-state">Loading notification history...</div>
+    </div>
+  </section>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initNotificationsPage();
+  });
+</script>
+{% endblock %}

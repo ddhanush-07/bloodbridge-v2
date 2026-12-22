@@ -1,0 +1,146 @@
+{% extends "base.html" %}
+{% block title %}Blood Requests — BloodBridge{% endblock %}
+
+{% block content %}
+<div class="page-header">
+  <div>
+    <h1>Blood Requests &amp; Emergency Dispatch</h1>
+    <p>Create urgent blood requests, automatically match compatible donors, update request status, and send SNS notifications.</p>
+  </div>
+  <div class="page-header-actions">
+    <button class="btn btn-primary" type="button" id="openRequestModalBtn">+ New Blood Request</button>
+  </div>
+</div>
+
+<form class="filter-bar" id="requestFilterForm">
+  <select id="reqFilterStatus" class="form-control" aria-label="Status">
+    <option value="">All Statuses</option>
+    <option value="Open">Open</option>
+    <option value="Matched">Matched</option>
+    <option value="Accepted">Accepted</option>
+    <option value="Fulfilled">Fulfilled</option>
+    <option value="Cancelled">Cancelled</option>
+  </select>
+  <select id="reqFilterUrgency" class="form-control" aria-label="Urgency">
+    <option value="">All Urgencies</option>
+    <option value="Critical">Critical</option>
+    <option value="High">High</option>
+    <option value="Standard">Standard</option>
+  </select>
+  <select id="reqFilterGroup" class="form-control" aria-label="Blood Group">
+    <option value="">All Blood Groups</option>
+    {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+  </select>
+  <input id="reqFilterCity" class="form-control" type="text" placeholder="City" style="width:150px;" />
+  <input id="reqFilterSearch" class="form-control" type="text" placeholder="Search ID, hospital, patient..." style="flex:1;min-width:190px;" />
+  <button type="submit" class="btn btn-dark btn-sm">Filter</button>
+  <button type="button" class="btn btn-outline btn-sm" id="reqResetBtn">Reset</button>
+</form>
+
+<div style="margin-bottom:0.8rem;font-size:0.85rem;color:var(--bb-muted);font-weight:600;" id="requestResultCount">
+  Loading requests...
+</div>
+
+<div class="card">
+  <div class="table-wrap">
+    <table class="data-table">
+      <thead>
+        <tr>
+          <th>Request</th>
+          <th>Blood</th>
+          <th>Hospital &amp; City</th>
+          <th>Urgency</th>
+          <th>Status</th>
+          <th>Matches / Donor</th>
+          <th>Required By</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody id="requestsTableBody">
+        <tr><td colspan="8" class="empty-state">Loading blood requests...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<!-- Create / Edit Blood Request Modal -->
+<div class="modal-backdrop" id="requestModal" aria-hidden="true">
+  <div class="modal" role="dialog" aria-labelledby="requestModalTitle">
+    <div class="modal-header">
+      <h3 id="requestModalTitle">Create Emergency Blood Request</h3>
+      <button type="button" class="modal-close" data-close-modal="requestModal">×</button>
+    </div>
+    <form id="requestForm">
+      <div class="modal-body">
+        <input type="hidden" id="reqIdField" />
+        <div class="form-grid">
+          <div class="form-group full">
+            <label for="reqHospitalSelect">Select Partner Hospital (Optional Auto-Fill)</label>
+            <select id="reqHospitalSelect" class="form-control">
+              <option value="">— Custom / Other Hospital —</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqHospitalName">Hospital Name *</label>
+            <input id="reqHospitalName" class="form-control" type="text" required placeholder="Apex Care Multispeciality Hospital" />
+          </div>
+          <div class="form-group">
+            <label for="reqPatientRef">Patient Reference / Ward *</label>
+            <input id="reqPatientRef" class="form-control" type="text" required placeholder="ICU-Bed-12 (Emergency)" />
+          </div>
+          <div class="form-group">
+            <label for="reqBloodGroup">Blood Group Needed *</label>
+            <select id="reqBloodGroup" class="form-control" required>
+              {% for bg in blood_groups %}<option value="{{ bg }}">{{ bg }}</option>{% endfor %}
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqUnits">Units Needed (1–20) *</label>
+            <input id="reqUnits" class="form-control" type="number" min="1" max="20" value="2" required />
+          </div>
+          <div class="form-group">
+            <label for="reqCity">City *</label>
+            <input id="reqCity" class="form-control" type="text" required placeholder="Mumbai" />
+          </div>
+          <div class="form-group">
+            <label for="reqUrgency">Urgency Level *</label>
+            <select id="reqUrgency" class="form-control" required>
+              <option value="Critical">Critical (Immediate)</option>
+              <option value="High" selected>High (Within 24h)</option>
+              <option value="Standard">Standard (Scheduled)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="reqRequestedBy">Requested By (Doctor / Family) *</label>
+            <input id="reqRequestedBy" class="form-control" type="text" required placeholder="Dr. Kavita Joshi" />
+          </div>
+          <div class="form-group">
+            <label for="reqContactPhone">Contact Phone *</label>
+            <input id="reqContactPhone" class="form-control" type="tel" required placeholder="+91-22-4012-8812" />
+          </div>
+          <div class="form-group">
+            <label for="reqRequiredBy">Required By Date *</label>
+            <input id="reqRequiredBy" class="form-control" type="date" required />
+          </div>
+          <div class="form-group full">
+            <label for="reqNotes">Clinical / Coordination Notes</label>
+            <textarea id="reqNotes" class="form-control" placeholder="Include surgery window, cross-match instructions, or blood bank desk details..."></textarea>
+          </div>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" data-close-modal="requestModal">Cancel</button>
+        <button type="submit" class="btn btn-primary" id="reqSubmitBtn">Submit Request &amp; Auto-Match</button>
+      </div>
+    </form>
+  </div>
+</div>
+{% endblock %}
+
+{% block scripts %}
+<script>
+  document.addEventListener("DOMContentLoaded", () => {
+    window.BloodBridge.initRequestsPage();
+  });
+</script>
+{% endblock %}
