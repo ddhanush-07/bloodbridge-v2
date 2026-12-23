@@ -58,6 +58,28 @@ Many patients face life-threatening delays because hospitals and families strugg
 
 ---
 
+## ☁️ AWS Services Screenshots
+
+### Amazon DynamoDB — 4 Active Tables (`ap-south-1`, On-Demand)
+![Amazon DynamoDB Tables](screenshots/aws-01-dynamodb-tables.png)
+
+### Amazon SNS — Emergency Alerts Topic (`bloodbridge-emergency-alerts`)
+![Amazon SNS Topic](screenshots/aws-02-sns-topic.jpg)
+
+### AWS IAM — Least-Privilege Policy (`BloodBridgeLeastPrivilegePolicy`)
+![AWS IAM Policy](screenshots/aws-03-iam-policy.png)
+
+### AWS IAM — EC2 Instance Profile Role (`BloodBridgeEC2Role`)
+![AWS IAM Role](screenshots/aws-04-iam-role.jpg)
+
+### Amazon EC2 — Live Server (`BloodBridge-Server-v2`, `t3.micro`, IAM Role Attached)
+![Amazon EC2 Instance](screenshots/aws-05-ec2-instance.jpg)
+
+### Amazon EC2 — Security Group Inbound Rules (SSH, 5000, HTTP, HTTPS)
+![Amazon EC2 Security Group](screenshots/aws-06-ec2-security-group.png)
+
+---
+
 ## 4. Technology Stack
 
 | Layer | Technology |
